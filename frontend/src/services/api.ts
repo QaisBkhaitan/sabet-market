@@ -904,3 +904,107 @@ Promise<StoreConfig> {
 
   return response.json()
 }
+
+export async function adminDownloadOrderInvoice(
+  orderId: number
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/api/admin/orders/${orderId}/invoice`,
+    {
+      method: 'GET',
+
+      credentials: 'include',
+
+      cache: 'no-store',
+    }
+  )
+
+  if (!response.ok) {
+    let message =
+      'حدث خطأ أثناء تحميل الفاتورة'
+
+    if (
+      response.status === 401 ||
+      response.status === 403
+    ) {
+      message =
+        'يرجى تسجيل الدخول مجدداً'
+    } else {
+      try {
+        const data =
+          await response.json()
+
+        if (
+          typeof data.detail === 'string'
+        ) {
+          message = data.detail
+        }
+      } catch {
+        // Keep default message
+      }
+    }
+
+    throw new Error(message)
+  }
+
+  const contentType =
+    response.headers.get('Content-Type')
+
+  if (!contentType?.includes('application/pdf')) {
+    throw new Error(
+      'الملف المستلم ليس فاتورة PDF صالحة'
+    )
+  }
+
+  const blob = await response.blob()
+
+  if (blob.size === 0) {
+    throw new Error(
+      'ملف الفاتورة فارغ'
+    )
+  }
+
+  const disposition =
+    response.headers.get(
+      'Content-Disposition'
+    )
+
+  let filename =
+    `فاتورة_${orderId}.pdf`
+
+  const filenameMatch =
+    disposition?.match(
+      /filename\*=UTF-8''([^;]+)/i
+    )
+
+  if (filenameMatch?.[1]) {
+    try {
+      filename = decodeURIComponent(
+        filenameMatch[1]
+      )
+    } catch {
+      // Keep fallback filename
+    }
+  }
+
+  const downloadUrl =
+    URL.createObjectURL(blob)
+
+  const link =
+    document.createElement('a')
+
+  link.href = downloadUrl
+  link.download = filename
+
+  document.body.appendChild(link)
+
+  try {
+    link.click()
+  } finally {
+    link.remove()
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(downloadUrl)
+    }, 60000)
+  }
+}

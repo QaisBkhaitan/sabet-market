@@ -5,6 +5,8 @@ import {
 import {
   ArrowRight,
   CalendarDays,
+  FileDown,
+  Loader2,
   MapPin,
   MessageCircle,
   Navigation,
@@ -27,6 +29,7 @@ import {
 import {
   adminGetOrders,
   adminUpdateOrderStatus,
+  adminDownloadOrderInvoice,
   type AdminOrderStatus,
 } from '../../services/api'
 
@@ -99,6 +102,14 @@ function AdminOrdersPage() {
           ],
         })
       },
+    })
+
+
+  const invoiceMutation =
+    useMutation({
+      mutationFn: adminDownloadOrderInvoice,
+
+      retry: false,
     })
 
 
@@ -451,6 +462,15 @@ function AdminOrdersPage() {
                   order.id
 
 
+              const isDownloadingInvoice =
+                invoiceMutation.isPending &&
+                invoiceMutation.variables === order.id
+
+              const hasInvoiceError =
+                invoiceMutation.isError &&
+                invoiceMutation.variables === order.id
+
+
               const contactNumber =
                 order.whatsapp ||
                 order.phone
@@ -797,6 +817,67 @@ function AdminOrdersPage() {
                     <p className="mt-3 text-xs text-coffee">
                       الدفع عند الاستلام
                     </p>
+
+                    {/* Invoice Download */}
+                    <div className="mt-5">
+
+                      <button
+                        type="button"
+
+                        disabled={
+                          invoiceMutation.isPending
+                        }
+
+                        aria-busy={
+                          isDownloadingInvoice
+                        }
+
+                        onClick={() =>
+                          invoiceMutation.mutate(
+                            order.id
+                          )
+                        }
+
+                        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-coffee-dark px-4 py-3 text-sm font-bold text-white transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+
+                        {isDownloadingInvoice ? (
+
+                          <>
+                            <Loader2
+                              size={19}
+                              className="animate-spin"
+                            />
+
+                            جاري تجهيز الفاتورة...
+                          </>
+
+                        ) : (
+
+                          <>
+                            <FileDown size={19} />
+
+                            تحميل الفاتورة PDF
+                          </>
+
+                        )}
+
+                      </button>
+
+                      {hasInvoiceError && (
+
+                        <p
+                          role="alert"
+                          className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700"
+                        >
+                          {invoiceMutation.error instanceof Error
+                            ? invoiceMutation.error.message
+                            : 'تعذر تحميل الفاتورة، يرجى المحاولة مجدداً'}
+                        </p>
+
+                      )}
+
+                    </div>
 
                   </div>
 
