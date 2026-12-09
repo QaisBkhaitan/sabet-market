@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>فاتورة {{ order_number }}</title>
+    <link rel="stylesheet" href="invoice.css">
+</head>
+
+<body>
+
+    <!-- Invoice Header -->
+    <header class="invoice-header">
+
+        <div class="brand">
+            <img
+                src="../assets/logo.png"
+                alt="السبت ماركت"
+                class="brand-logo"
+            >
+
+            <div class="brand-details">
+                <h1>السَبت ماركت</h1>
+                <p>كل احتياجات بيتك من مكان واحد</p>
+            </div>
+        </div>
+
+        <div class="invoice-heading">
+            <h2>فاتورة مشتريات</h2>
+            <p>تفاصيل الطلب والمبلغ عند الاستلام</p>
+        </div>
+
+    </header>
+
+    <!-- Customer Information -->
+    <section class="customer-section">
+
+        <h3 class="section-title">معلومات الطلب والزبون</h3>
+
+        <div class="customer-grid">
+
+            <div class="info-card">
+                <span class="info-label">اسم الزبون</span>
+                <strong>{{ customer_name }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">رقم الطلب</span>
+                <strong class="ltr">{{ order_number }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">رقم الهاتف</span>
+                <strong class="ltr">{{ phone }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">رقم الواتساب</span>
+                <strong class="ltr">{{ whatsapp or "—" }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">المنطقة</span>
+                <strong>{{ city }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">تاريخ الطلب</span>
+                <strong class="ltr">{{ order_date }}</strong>
+            </div>
+
+            <div class="info-card full-width">
+                <span class="info-label">عنوان التوصيل</span>
+                <strong>{{ address }}</strong>
+            </div>
+
+            {% if notes %}
+            <div class="info-card full-width">
+                <span class="info-label">ملاحظات الزبون</span>
+                <strong>{{ notes }}</strong>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- Order Items -->
+    <section class="products-section">
+
+        <h3 class="section-title">تفاصيل المشتريات</h3>
+
+        <table class="products-table">
+
+            <colgroup>
+                <col class="col-number">
+                <col class="col-product">
+                <col class="col-quantity">
+                <col class="col-price">
+                <col class="col-total">
+            </colgroup>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th class="product-name">الصنف</th>
+                    <th>العدد</th>
+                    <th>سعر الوحدة</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td class="product-name">
+                        {{ item.product_name }}
+                    </td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td>
+                        <span class="money">
+                            {{ item.unit_price }} ₪
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="money">
+                            {{ item.line_total }} ₪
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- Financial Summary -->
+<!-- Financial Summary -->
+<section class="invoice-summary">
+
+    <table class="summary-card" dir="ltr">
+
+        <colgroup>
+            <col class="summary-amount-col">
+            <col class="summary-label-col">
+        </colgroup>
+
+        <tbody>
+
+            <tr>
+                <th colspan="2" class="summary-heading">
+                    ملخص الفاتورة
+                </th>
+            </tr>
+
+            <tr class="summary-row">
+                <td class="summary-amount">
+                    {{ subtotal }} ₪
+                </td>
+
+                <td class="summary-label">
+                    إجمالي المنتجات
+                </td>
+            </tr>
+
+            <tr class="summary-row">
+                <td class="summary-amount">
+                    {{ delivery_fee }} ₪
+                </td>
+
+                <td class="summary-label">
+                    رسوم التوصيل
+                </td>
+            </tr>
+
+            <tr class="summary-total">
+                <td class="summary-amount">
+                    {{ grand_total }} ₪
+                </td>
+
+                <td class="summary-label">
+                    الإجمالي عند الاستلام
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</section>
+
+
+    <!-- Invoice Closing -->
+    <section class="invoice-closing">
+        <p>طريقة الدفع: الدفع عند الاستلام</p>
+        <p>شكراً لاختياركم السَبت ماركت</p>
+        <strong>السبت صار كل يوم</strong>
+    </section>
+
+</body>
+</html>
